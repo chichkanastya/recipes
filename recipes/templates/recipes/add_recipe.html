@@ -1,0 +1,30 @@
+{% extends "recipes/index.html" %}
+
+{% block content %}
+<div class="main">
+    <div class="card" style="max-width: 550px;">
+        <h2>Добавление нового рецепта</h2>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="input-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <small style="color: #666; display: block; margin-top: 4px;">{{ field.help_text }}</small>
+                    {% endif %}
+                    
+                    {% for error in field.errors %}
+                        <p style="color: #ff4757; margin: 4px 0 0 0; font-size: 14px; font-weight: 500;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" id="searchBtn" style="margin-top: 10px;">Опубликовать</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

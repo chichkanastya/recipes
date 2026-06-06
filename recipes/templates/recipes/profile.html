@@ -1,0 +1,112 @@
+{% extends "recipes/index.html" %}
+
+{% block content %}
+<div class="main" style="display: flex; flex-direction: column; align-items: center; gap: 20px;">
+    
+    <div class="card" style="max-width: 600px; width: 100%; margin: 40px auto 20px auto;">
+        <h2>Личный кабинет: {{ user.username }}</h2>
+        
+        <div style="margin-top: 20px; text-align: left;">
+            <h3>Мои рецепты:</h3>
+            <ul style="list-style-type: disc; padding-left: 20px;">
+                {% for recipe in my_recipes %}
+                    <li style="margin-bottom: 8px;">
+                        <a href="#" class="profile-recipe-link" data-id="{{ recipe.id }}" style="color: #333; text-decoration: none; font-weight: 500; border-bottom: 1px dashed #ff6b3d; cursor: pointer;">
+                            {{ recipe.title }}
+                        </a>
+                    </li>
+                {% empty %}
+                    <li style="list-style-type: none; color: #666;">Вы еще не добавили ни одного рецепта.</li>
+                {% endfor %}
+            </ul>
+
+            <h3 style="margin-top: 20px;">Избранное:</h3>
+            <ul style="list-style-type: disc; padding-left: 20px;">
+                {% for fav in favorites %}
+                    <li style="margin-bottom: 8px;">
+                        <a href="#" class="profile-recipe-link" data-id="{{ fav.recipe.id }}" style="color: #333; text-decoration: none; font-weight: 500; border-bottom: 1px dashed #ff6b6b; cursor: pointer;">
+                            {{ fav.recipe.title }}
+                        </a>
+                    </li>
+                {% empty %}
+                    <li style="list-style-type: none; color: #666;">Список избранного пуст.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div id="profile-results" style="width: 100%; max-width: 450px; margin-bottom: 40px; display: none;"></div>
+
+</div>
+
+<script>
+document.querySelectorAll('.profile-recipe-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const recipeId = this.getAttribute('data-id');
+        const resultsContainer = document.getElementById('profile-results');
+        
+        if (!recipeId) return;
+
+        // Показываем контейнер и делаем его полупрозрачным на время загрузки
+        resultsContainer.style.display = 'block';
+        resultsContainer.style.opacity = '0.5';
+
+        // Делаем запрос к нашему API-эндпоинту
+        fetch(`/api/recipes/${recipeId}/`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Сетевая ошибка при получении рецепта');
+                }
+                return response.json();
+            })
+            .then(recipe => {
+                resultsContainer.style.opacity = '1';
+                resultsContainer.innerHTML = ''; // Очищаем контейнер
+
+                // Собираем HTML тегов-ингредиентов
+                let tagsHtml = '';
+                if (recipe.ingredients && recipe.ingredients.length > 0) {
+                    tagsHtml = recipe.ingredients.map(ing => {
+                        let measure = ing.amount ? ` (${ing.amount} ${ing.unit || 'г'})` : '';
+                        return `<span class="recipe-ing-tag">${ing.name}${measure}</span>`;
+                    }).join('');
+                }
+
+                // Шаблон карточки, использующий классы из твоего style.css
+                const cardHtml = `
+                    <div class="recipe-card" style="height: auto; max-height: none; overflow: visible; box-shadow: 0 8px 25px rgba(0,0,0,0.1);">
+                        <h3>${recipe.title}</h3>
+                        ${recipe.image_url ? `<img src="${recipe.image_url}" class="recipe-img" alt="${recipe.title}">` : ''}
+                        
+                        <div class="recipe-tags-list" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;">
+                            ${tagsHtml}
+                        </div>
+
+                        <div style="background: #fdfbf7; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; border: 1px solid #ffeeda; text-align: left;">
+                            <strong>КБЖУ на 100г:</strong> Б: ${recipe.nutrition.bju_100g.p}г | Ж: ${recipe.nutrition.bju_100g.f}г | У: ${recipe.nutrition.bju_100g.c}г
+                            <br><small style="color: #666; display: block; margin-top: 4px;">Общий вес блюда: ${recipe.nutrition.total_weight}г</small>
+                        </div>
+
+                        <div class="recipe-description" style="text-align: left; line-height: 1.5; font-size: 14px; color: #4a4a4a;">
+                            <strong>Способ приготовления:</strong><br>
+                            <p style="margin-top: 5px; white-space: pre-line;">${recipe.description}</p>
+                        </div>
+                    </div>
+                `;
+
+                resultsContainer.innerHTML = cardHtml;
+                
+                // Плавно прокручиваем экран к открывшейся карточке рецепта
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(err => {
+                console.error('Ошибка загрузки данных рецепта:', err);
+                resultsContainer.style.opacity = '1';
+                resultsContainer.innerHTML = `<div class="card" style="color: #ff4757;">Не удалось загрузить рецепт. Проверьте эндпоинт в urls.py</div>`;
+            });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "recipes/index.html" %}
+
+{% block content %}
+<div class="main">
+    <div class="card" style="max-width: 400px;">
+        <h2>Вход на сайт</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" id="searchBtn">Войти</button>
+        </form>
+        <p style="margin-top: 15px;">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+    </div>
+</div>
+{% endblock %}

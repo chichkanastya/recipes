@@ -1,0 +1,346 @@
+/* ==========================================
+   1. БАЗОВЫЕ НАСТРОЙКИ СТРАНИЦЫ И ФОН
+   ========================================== */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Тот самый мягкий кулинарный градиент */
+    background: linear-gradient(135deg, #fdfbf7 0%, #ffeeda 100%);
+    background-attachment: fixed;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Декоративные размытые круги на заднем плане */
+body::before {
+    content: "";
+    position: fixed;
+    top: -10%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255, 159, 67, 0.15);
+    border-radius: 50%;
+    z-index: -1;
+    filter: blur(80px);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    bottom: -5%;
+    left: -5%;
+    width: 300px;
+    height: 300px;
+    background: rgba(46, 213, 115, 0.1);
+    border-radius: 50%;
+    z-index: -1;
+    filter: blur(60px);
+}
+
+/* ==========================================
+   2. ШАПКА И ОБЩАЯ СТРУКТУРА
+   ========================================== */
+.header {
+    background: #ff6b3d;
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.header a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: 500;
+}
+/* Стили для ссылки-логотипа в шапке сайта */
+.header .logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    text-decoration: none; /* Убираем нижнее подчеркивание */
+    transition: opacity 0.2s ease;
+}
+
+/* Эффект при наведении, чтобы пользователь понимал, что это ссылка */
+.header .logo:hover {
+    opacity: 0.85;
+}
+
+.main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    margin-top: 40px;
+}
+
+/* ==========================================
+   3. КРАСИВАЯ СТЕКЛЯННАЯ КАРТОЧКА (ФОРМЫ И ПОИСК)
+   ========================================== */
+.card {
+    background: rgba(255, 255, 255, 0.85) !important; /* Принудительно убираем старый розовый */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.05);
+    padding: 40px;
+    width: 100%;
+    max-width: 500px;
+    box-sizing: border-box;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(255, 107, 61, 0.08);
+}
+
+.card h2, .card h3 {
+    color: #ff6b3d;
+    margin-top: 0;
+}
+
+.card hr {
+    display: none; /* Прячем старые разделители, если они мешают */
+}
+
+/* ==========================================
+   4. ЭЛЕМЕНТЫ ФОРМ И ПОЛЯ ВВОДА
+   ========================================== */
+.input-group {
+    position: relative; 
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #4a4a4a;
+    font-size: 15px;
+}
+
+/* Стилизуем все инпуты внутри карточки, включая автогенерацию Django */
+.card input[type="text"],
+.card input[type="url"],
+.card input[type="email"],
+.card input[type="password"],
+.card textarea,
+#ingredientsInput,
+#titleInput {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    font-size: 15px;
+    background: white;
+    box-sizing: border-box; 
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.card input:focus,
+.card textarea:focus,
+#ingredientsInput:focus,
+#titleInput:focus {
+    border-color: #ff6b6b; 
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+/* Кнопки */
+.card button, 
+#searchBtn {
+    background: #ff6b6b;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 12px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s, transform 0.1s;
+    box-sizing: border-box;
+    margin-top: 10px;
+}
+
+.card button:hover,
+#searchBtn:hover {
+    background-color: #ff5252;
+}
+
+.card button:active,
+#searchBtn:active {
+    transform: scale(0.98);
+}
+
+/* ==========================================
+   5. ПОДСКАЗКИ И ТЭГИ ИНГРЕДИЕНТОВ
+   ========================================== */
+.suggestions-box,
+.suggestions-list {
+    position: absolute;
+    top: 100%;       
+    left: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 999;   
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    box-sizing: border-box;
+}
+
+.suggestion-item {
+    padding: 12px 20px;
+    cursor: pointer;
+    text-align: left;
+    color: #333;
+    font-size: 15px;
+    transition: background 0.2s;
+}
+
+.suggestion-item:hover {
+    background-color: #ffe0d8;
+    color: #ff6b3d;
+}
+
+#selectedIngredientsContainer {
+    display: flex;
+    flex-wrap: wrap;    
+    gap: 8px;           
+    margin-top: 5px;
+    margin-bottom: 20px;
+    justify-content: flex-start; 
+    width: 100%;
+}
+
+.ingredient-checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    background: #ffe0d8;
+    border: 1px solid #ff6b3d;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 14px;
+    color: #ff6b3d;
+    font-weight: 500;
+}
+
+.ingredient-checkbox-item input[type="checkbox"] {
+    display: none;
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #ff6b6b;
+    font-weight: bold;
+    margin-left: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* ==========================================
+   6. РЕЗУЛЬТАТЫ ПОИСКА (КАРТОЧКИ РЕЦЕПТОВ)
+   ========================================== */
+#results {
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    width: 90%;
+    max-width: 1200px;
+}
+
+.recipe-card {
+    position: relative;
+    height: 550px; 
+    display: flex;
+    flex-direction: column;
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    border-top: 5px solid #ff6b6b;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.recipe-card h3 {
+    margin-top: 0;
+    color: #ff6b3d;
+}
+
+.recipe-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.recipe-description {
+    overflow-y: auto;
+    flex-grow: 1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #555;
+}
+
+.recipe-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.recipe-ing-tag {
+    background: #ffe0d8;
+    color: #ff6b3d;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    border: 1px solid #ff6b3d;
+}
+
+.fav-btn {
+    position: absolute;
+    top: 30px;    
+    right: 30px; 
+    background: white; 
+    border: none;
+    border-radius: 50%; 
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    color: #ccc; 
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15); 
+    transition: transform 0.2s, color 0.2s;
+    z-index: 10; 
+}
+
+.fav-btn:hover {
+    transform: scale(1.1);
+}
+
+.fav-btn.active {
+    color: #ff4757 !important; 
+}
